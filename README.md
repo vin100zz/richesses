@@ -4,6 +4,17 @@
 
 Jeu de marché pour deux personnes sur le même appareil. Pendant dix manches, achetez des titres ou passez votre tour. Les revenus sont versés après le tour du second joueur. Le patrimoine le plus élevé remporte la partie.
 
+## Le plateau
+
+Le joueur turquoise commence au Brésil et le joueur corail au Canada. La carte relie douze étapes. Faites-la glisser pour explorer le parcours et utilisez la boussole pour retrouver votre pion.
+
+1. Lancez les deux dés. Le pion avance du nombre de cases indiqué par leur somme. Les deux derniers pas se jouent dans le paysage de la région.
+2. À l’arrivée, consultez la remise puis ouvrez le marché. Le Brésil, le Chili, le Canada et l’Indonésie offrent 200 $ de réduction sur leur ressource. Sur les autres cases, la remise vaut pour un titre au choix (escale 80 $, marché 100 $, banque 120 $, bonus 150 $, festival 180 $).
+3. Achetez un titre ou passez. La remise expire à la fin du tour. Chaque achat augmente le prix du titre de 160 $ pour tous les joueurs. Les revenus augmentent avec le nombre de titres identiques détenus.
+4. Passez l’appareil au joueur suivant. Après dix manches, le jeu additionne le solde de chaque joueur et la valeur initiale de ses titres.
+
+Le résultat est enregistré dès le lancer. Une interruption pendant le trajet ramène à l’escale, avec la même offre. Le bouton « Passer l’animation » et le réglage de réduction des animations de l’appareil permettent de raccourcir les déplacements.
+
 ## Installation et jeu hors ligne
 
 Ouvrez le site avec une connexion et attendez la mention « Disponible hors ligne » dans le menu. Vous pouvez ensuite ajouter le jeu à l’écran d’accueil depuis le menu du navigateur. Les parties sont enregistrées dans le navigateur, sur cet appareil et pour cette adresse. Effacer les données du site supprime la sauvegarde.

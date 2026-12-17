@@ -8,7 +8,7 @@
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="./favicon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<title>Latitude • Le marché</title>
+<title>Latitude • Tour du monde</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--a:#51e6d3;--line:#ffffff20;--muted:#bad0d7}
@@ -72,7 +72,7 @@ main{width:91%;max-width:510px;min-height:calc(100svh - 60px);padding:16px 0;gap
 #buy{background:linear-gradient(155deg,#6cf2dc,#32cdbf);box-shadow:inset 0 1px #ffffff80,0 3px 0 #08756e}
 .coin{background:linear-gradient(145deg,#ffe183,#e99c26)}
 @media(max-width:1000px){.badge{border-width:1px;box-shadow:0 4px 8px #00131b66,0 0 0 2px #ffffff45}}
-</style>
+</style><link rel="stylesheet" href="./plateau.css">
 <body>
 <script>
 const paths={
@@ -92,9 +92,29 @@ const flags=['<path fill="#20954c" d="M0 0h30v20H0z"/><path fill="#ffdf29" d="M2
 const items=[['Brésil','Café'],['Chili','Cuivre'],['Canada','Blé'],['Indonésie','Riz']]
 </script><header><div class="brand">Latitude</div><div class="players"></div><div class="round"><span id="round"></span><button aria-label="Menu" class="menu"></button></div></header>
 <p id="notice"></p>
-<main>
-<div class="top"><div><div class="turn"><span id="turn"></span></div><h1>Le marché</h1></div><div class="wallet"><div><span>Votre solde</span><b id="balance"></b></div></div></div>
+<section id="board" aria-label="Plateau">
+  <div id="view">
+    <div id="world"><div id="atlas"></div></div>
+    <div id="local" hidden></div>
+    <div class="caption"><small id="actor"></small><h1 id="place"></h1></div>
+    <div class="controls">
+      <button id="minus" aria-label="Dézoomer">−</button>
+      <button id="plus" aria-label="Zoomer">+</button>
+      <button id="focus" aria-label="Recentrer"></button>
+    </div>
+    <div id="throw" hidden></div>
+    <button id="swap" hidden></button>
+    <div id="result" role="status"></div>
+  </div>
+  <footer>
+    <div id="summary"></div>
+    <div id="dice"></div>
+    <button id="roll">Lancer les dés</button>
+  </footer>
+</section>
+<main hidden>
+<div class="top"><div><div class="turn"><span id="turn"></span></div><h1>Le marché</h1><button id="back"></button></div><div class="wallet"><div><span>Votre solde</span><b id="balance"></b></div></div></div>
 <div class="cards"></div>
 <section class="panel"><div class="stats" aria-live="polite"></div><div class="actions"><button id="pass">Passer</button><button id="buy"></button></div></section>
 </main>
-<dialog><h2></h2><div id="details"></div><button id="resume">Continuer</button><button id="reset">Nouvelle partie</button></dialog><script src="./jeu.js"></script></body></html>
+<dialog><h2></h2><div id="details"></div><button id="resume">Continuer</button><button id="reset">Nouvelle partie</button></dialog><script src="./plateau.js"></script><script src="./jeu.js"></script></body></html>
