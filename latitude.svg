@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sea" cx="46%" cy="35%" r="70%">
+      <stop stop-color="#155563"/><stop offset="1" stop-color="#061421"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".6" y2="1">
+      <stop stop-color="#a9fff1"/><stop offset=".5" stop-color="#4debd3"/><stop offset="1" stop-color="#16a8a4"/>
+    </linearGradient>
+    <path id="mark" d="M248 62h16v56l-8 12-8-12z"/>
+    <path id="tick" d="M252 102h8v20h-8z"/>
+    <g id="quarter"><use href="#mark"/><use href="#tick" transform="rotate(22.5 256 256)"/><use href="#tick" transform="rotate(67.5 256 256)"/></g>
+  </defs>
+  <rect width="512" height="512" fill="url(#sea)"/>
+  <circle cx="256" cy="262" r="171" fill="#091e2c" fill-opacity=".5" stroke="#061923" stroke-width="21"/>
+  <circle cx="256" cy="256" r="171" stroke="url(#rim)" stroke-width="18" fill="none"/>
+  <g fill="#55e8d3"><use href="#quarter"/><use href="#quarter" transform="rotate(90 256 256)"/><use href="#quarter" transform="rotate(180 256 256)"/><use href="#quarter" transform="rotate(270 256 256)"/></g>
+  <g transform="rotate(45 256 256)">
+    <path d="M256 68 309 256 256 444 203 256Z" fill="#082331" stroke="#082331" stroke-width="12"/>
+    <path d="M256 68 309 256H203Z" fill="#ffe3a2"/>
+    <path d="M256 68 309 256H256Z" fill="#ffb452"/>
+    <path d="M256 444 309 256H203Z" fill="#50edda"/>
+    <path d="M256 444 203 256H256Z" fill="#149d9c"/>
+  </g>
+  <circle cx="256" cy="256" r="23" stroke="#fff1cd" stroke-width="10" fill="#0c3442"/>
+</svg>

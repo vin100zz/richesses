@@ -40,6 +40,18 @@ async function test(url) {
     page = await context.newPage()
     await page.goto(url)
     await artwork()
+    const icons = await page.evaluate(async () => {
+      const manifest = await (await fetch(document.querySelector('link[rel="manifest"]').href)).json()
+      const files = [...manifest.icons, ...document.querySelectorAll('link[rel$="icon"]')]
+      return Promise.all(files.map(async file => {
+        const image = new Image()
+        image.src = file.href || file.src
+        await image.decode()
+        const size = String(file.sizes)
+        return size === 'any' || size === image.naturalWidth+'x'+image.naturalHeight
+      }))
+    })
+    assert.ok(icons.length >= 6 && icons.every(Boolean), 'Icônes hors ligne')
     assert.match(await page.locator('#turn').textContent(), /Joueur 2/)
     await click('#pass')
     await click('#resume')
