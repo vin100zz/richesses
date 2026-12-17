@@ -1,0 +1,19 @@
+# Essais graphiques locaux
+/a-*.png
+/b-*.png
+/c-*.png
+/cartes-*.png
+/parcours-*.png
+/relief-*.png
+/turquoise-*.png
+/test-*.png
+/arts.png
+/atlas.png
+/ressources.png
+/maquettes.html
+/mobile.html
+/relief.html
+/styles.html
+/output/
+/tmp/
+/node_modules/
