@@ -95,7 +95,6 @@ const items=[['Brésil','Café'],['Chili','Cuivre'],['Canada','Blé'],['Indonés
 <section id="board" aria-label="Plateau">
   <div id="view">
     <div id="world"><div id="atlas"></div></div>
-    <div id="local" hidden></div>
     <div class="caption"><small id="actor"></small><h1 id="place"></h1></div>
     <div class="controls">
       <button id="minus" aria-label="Dézoomer">−</button>
@@ -103,7 +102,6 @@ const items=[['Brésil','Café'],['Chili','Cuivre'],['Canada','Blé'],['Indonés
       <button id="focus" aria-label="Recentrer"></button>
     </div>
     <div id="throw" hidden></div>
-    <button id="swap" hidden></button>
     <div id="result" role="status"></div>
   </div>
   <footer>
@@ -117,4 +115,4 @@ const items=[['Brésil','Café'],['Chili','Cuivre'],['Canada','Blé'],['Indonés
 <div class="cards"></div>
 <section class="panel"><div class="stats" aria-live="polite"></div><div class="actions"><button id="pass">Passer</button><button id="buy"></button></div></section>
 </main>
-<dialog><h2></h2><div id="details"></div><button id="resume">Continuer</button><button id="reset">Nouvelle partie</button></dialog><script src="./plateau.js"></script><script src="./jeu.js"></script></body></html>
+<dialog><h2></h2><div id="details"></div><button id="solo" hidden>Jouer en solo</button><button id="resume">Continuer</button><button id="reset">Nouvelle partie</button></dialog><script src="./plateau.js"></script><script src="./jeu.js"></script></body></html>

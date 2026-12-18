@@ -32,7 +32,7 @@ async function test(url) {
     const roll = async value => {
       await page.evaluate(v=>{Math.random=()=>(v-.5)/6},value)
       await click('#roll')
-      await page.locator('#swap:visible').waitFor()
+      await page.getByText('Voir le marché').waitFor()
     }
     const market = async () => {
       await click('#roll')
@@ -44,8 +44,10 @@ async function test(url) {
     await click('#focus')
     await roll(3)
     assert.equal((await state()).players[0].pos,8)
-    await click('#swap')
-    await click('#swap')
+    assert.ok(await page.locator('#world').isVisible())
+    assert.equal(await page.locator('#atlas .here').getAttribute('data-stop'),'8')
+    await click('#plus')
+    await click('#minus')
     await market()
     assert.match(await page.locator('#buy').textContent(),/850/)
     await click('#back')
@@ -97,7 +99,7 @@ async function test(url) {
       assert.equal(after.players[i%2].pos,(before.players[i%2].pos+2*v)%12)
       if(i===2){
         assert.equal(after.players[0].pos,after.players[1].pos)
-        assert.equal(await page.locator('#local .piece:visible').count(),2)
+        assert.equal(await page.locator('#atlas .piece:visible').count(),2)
       }
       await market()
       await fits()
@@ -107,6 +109,33 @@ async function test(url) {
     assert.equal(await page.locator('dialog h2').innerText(),'Joueur 1 gagne !')
     await click('#reset')
     assert.equal(await balance(),'4 800 $')
+    // Partie solo sans réseau et interruption pendant le premier tour de Maya.
+    await click('#solo')
+    await page.setViewportSize({width:390,height:844})
+    for(let i=0;i<10;i++){
+      await roll(2)
+      await market()
+      if(!i)await page.emulateMedia({reducedMotion:'no-preference'})
+      await click('#pass')
+      if(!i){
+        await page.locator('#throw:visible').waitFor()
+        const inFlight=await state()
+        assert.equal(inFlight.turn,1)
+        await page.emulateMedia({reducedMotion:'reduce'})
+        await page.reload()
+        await page.waitForFunction(()=>JSON.parse(localStorage.getItem('latitude.partie.v1')).turn===2)
+        assert.equal((await state()).players[1].pos,inFlight.players[1].pos)
+      }
+      await page.waitForFunction(t=>JSON.parse(localStorage.getItem('latitude.partie.v1')).turn===t,2*i+2)
+      const solo=await state()
+      assert.equal(solo.solo,true)
+      assert.ok(solo.players[1].cash>=0)
+      assert.match(solo.lastMove,/Maya/)
+      if(i<9)assert.ok(await page.locator('#world').isVisible())
+    }
+    assert.equal(await page.locator('dialog h2').innerText(),'Maya gagne !')
+    await click('#reset')
+    await click('#resume')
     // Reprendre une partie de la version marché, sans positions ni dés.
     await page.evaluate(()=>localStorage.setItem('latitude.partie.v1',JSON.stringify({
       turn:5,players:[{cash:3120,assets:[1,1,0,0]},{cash:4100,assets:[0,0,1,0]}]
@@ -117,14 +146,14 @@ async function test(url) {
     await page.emulateMedia({reducedMotion:'no-preference'})
     await click('#roll')
     await click('#roll')
-    await page.locator('#swap:visible').waitFor()
+    await page.getByText('Voir le marché').waitFor()
     const restored=await state()
     assert.equal(restored.turn,5)
     assert.equal(restored.players[0].pos,2)
     assert.equal(restored.players[1].pos,(restored.roll[0]+restored.roll[1])%12)
     assert.deepEqual(restored.players[0].assets,[1,1,0,0])
     assert.deepEqual(errors,[])
-    console.log('OK',url,'• plateau, dés, trajet, marché, mobile, desktop, illustrations, reprise hors ligne, 10 manches, nouvelle partie')
+    console.log('OK',url,'• plateau, dés, trajet, marché, mobile, desktop, illustrations, reprise hors ligne, 10 manches à deux et en solo, nouvelle partie')
   } finally { await browser.close() }
 }
 

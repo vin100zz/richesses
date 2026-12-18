@@ -18,9 +18,9 @@ return `<svg class="pawn" viewBox="0 0 76 100">
 
 // Les coordonnées sont exprimées en pourcentage de l’atlas.
 const stops = [
-  [20,34,2], [21,49,'port'], [31,65,0], [24,82,1],
+  [20,34,2], [21,49,'port'], [31,65,0], [24,79,1],
   [43,74,'coins'], [51,54,'event'], [47,31,'up'], [66,32,'gift'],
-  [81,61,3], [90,77,'port'], [91,38,'up'], [73,18,'gift']
+  [81,61,3], [90,77,'port'], [91,38,'up'], [76,23,'gift']
 ]
 const effects = {
   port:['Escale',80], coins:['Banque',120], event:['Festival',180],
@@ -48,7 +48,7 @@ function discount(i){
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const narrow=matchMedia('(max-width:1000px)')
-let zoom=1, moving=false, skip=false, scenic=false
+let zoom=1, moving=false, skip=false
 const current=()=>game.turn%2
 const tint=()=>current()?'#ff996e':'#51e6d3'
 const placeAt=([x,y])=>`left:${x}%;top:${y}%`
@@ -64,13 +64,13 @@ function trail(points){
     i===stops.length?'Q 41 -1 '+x+' '+y:'L'+x+' '+y).join(' ')
   return `<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="none" stroke="#fff4cc" stroke-width="${narrow.matches?3:5}" stroke-dasharray="2 ${narrow.matches?10:15}" stroke-linecap="round" vector-effect="non-scaling-stroke" d="${d}"/></svg>`
 }
-const pieces=()=>game.players.map((_,i)=>`<div class="piece p${i}" aria-label="Joueur ${i+1}">${pawn(i+1)}</div>`).join('')
+const pieces=()=>game.players.map((_,i)=>`<div class="piece p${i}" aria-label="${playerName(i)}">${pawn(i+1)}</div>`).join('')
 function position(root,i,xy,lift=0,shift=0){
   const piece=root.querySelector('.p'+i)
   piece.hidden=!xy
   if(!xy)return
   piece.style.cssText=placeAt(xy)
-  piece.style.marginTop=-(lift+(root.id==='local'?20:16))+'px'
+  piece.style.marginTop=-(lift+16)+'px'
   piece.style.marginLeft=shift+'px'
 }
 function mark(root,n){
@@ -89,41 +89,15 @@ function sizeMap(xy=stops[player().pos]){
   center(xy)
 }
 function worldView(){
-  scenic=false
-  $('#local').hidden=true
   $('.controls').hidden=false
   $('#world').hidden=false
   const atlas=$('#atlas')
-  atlas.innerHTML=trail([...stops,stops[0]])+stops.map((s,i)=>node(i,s)).join('')+pieces()
+  if(!atlas.childElementCount)atlas.innerHTML=trail([...stops,stops[0]])+stops.map((s,i)=>node(i,s)).join('')+pieces()
   const same=game.players[0].pos===game.players[1].pos
   game.players.forEach((p,i)=>position(atlas,i,stops[p.pos],0,same?(i?17:-17):0))
   mark(atlas,player().pos)
   sizeMap()
   $('#place').textContent='Tour du monde'
-  $('#swap').hidden=!game.roll || moving
-  $('#swap').textContent='Voir l’escale'
-}
-function landscape(){
-  scenic=true
-  $('#world').hidden=true
-  $('.controls').hidden=true
-  const local=$('#local'), n=player().pos
-  local.hidden=false
-  let region=n
-  while(!localResource(region))region=wrap(region-1)
-  const id=stops[region][2]
-  local.style.setProperty('--pos',(id%2?100:0)+'% '+(id>1?100:0)+'%')
-  const points=narrow.matches?[[18,31],[48,38],[74,52],[46,65],[19,73]]:
-    [[10,43],[29,55],[50,64],[70,48],[90,59]]
-  local.innerHTML=trail(points)+points.map((xy,i)=>node(n+i-2,xy)).join('')+pieces()
-  const other=1-current(), ix=wrap(game.players[other].pos-n+2)
-  position(local,other,points[ix],0,ix===2?18:0)
-  position(local,current(),points[2],0,ix===2?-18:0)
-  mark(local,n)
-  $('#place').textContent=stopName(n)
-  $('#swap').hidden=moving
-  $('#swap').textContent='Carte du monde'
-  return points
 }
 
 // Les deux rotations finales sont l’inverse de celles de la face tirée.
@@ -138,7 +112,7 @@ function dice(values){
   }).join('')
 }
 function summary(n){
-  const cells=[['compass','Position',stopName(n)],['wallet','Votre solde',money(player().cash)],['up','Gain / manche','+ '+money(income(player()))]]
+  const cells=[['compass','Position',stopName(n)],['wallet',botTurn()?'Solde de Maya':'Votre solde',money(player().cash)],['up','Gain / manche','+ '+money(income(player()))]]
   $('#summary').innerHTML=cells.map(([k,label,value])=>`<div class="datum">${icon(k)}<div><span>${label}</span><b>${value}</b></div></div>`).join('')
 }
 function board(){
@@ -146,14 +120,16 @@ function board(){
   $('#board').hidden=false
   document.body.classList.add('playing')
   $('#board').style.setProperty('--piece',tint())
-  $('#actor').textContent='Joueur '+(current()+1)+' · À vous'
+  $('#actor').textContent=turnLabel()
   $('#actor').style.color=tint()
   $('#dice').innerHTML=dice(game.roll||[5,4])
-  $('#result').textContent=game.roll?game.roll.join(' + ')+' = '+total()+'  ·  '+advantage(player().pos):''
+  $('#result').textContent=game.roll?game.roll.join(' + ')+' = '+total()+'  ·  '+advantage(player().pos):(game.lastMove||'')
   $('#roll').innerHTML=game.roll?icon('cart')+'Voir le marché':icon('dice')+'Lancer les dés'
+  $('#roll').disabled=botTurn()
+  $('.menu').disabled=botTurn()
+  if(botTurn())$('#roll').textContent='Maya joue…'
   summary(player().pos)
-  if(game.roll)landscape()
-  else worldView()
+  worldView()
 }
 function market(){
   $('#board').hidden=true
@@ -196,9 +172,9 @@ async function tumble(){
 }
 async function travel(start){
   const atlas=$('#atlas'), n=total()
-  const from=stops[start], before=zoom
-  await animate(450,t=>{zoom=before+(Math.max(1.45,before)-before)*t;sizeMap(from)})
-  for(let j=1;j<=n-2&&!skip;j++){
+  const from=stops[start]
+  center(from)
+  for(let j=1;j<=n&&!skip;j++){
     const prev=wrap(start+j-1), next=wrap(start+j)
     const [x,y]=stops[prev], [u,v]=stops[next]
     $('#result').textContent=j+' / '+n+' · '+stopName(next)
@@ -212,20 +188,6 @@ async function travel(start){
     mark(atlas,next)
     summary(next)
   }
-  zoom=1
-  const points=landscape(), local=$('#local')
-  mark(local,start+n-2)
-  if(!skip&&!reduced.matches)local.animate([{opacity:.25,transform:'scale(1.09)'},{opacity:1,transform:'scale(1)'}],{duration:420})
-  for(let j=1;j<=2;j++){
-    const next=wrap(start+n-2+j)
-    $('#result').textContent=(n-2+j)+' / '+n+' · '+stopName(next)
-    await animate(520,t=>{
-      const xy=points[j-1].map((x,i)=>x+(points[j][i]-x)*t)
-      position(local,current(),xy,Math.sin(Math.PI*t)*58)
-    })
-    mark(local,next)
-    summary(next)
-  }
 }
 async function launch(){
   if(moving){skip=true;return}
@@ -233,6 +195,8 @@ async function launch(){
   if(game.roll){market();return}
   const start=player().pos
   moving=true
+  $('#result').textContent=''
+  $('#roll').disabled=false
   skip=reduced.matches
   game.roll=[1,2].map(()=>1+Math.floor(Math.random()*6))
   player().pos=wrap(start+total())
@@ -241,12 +205,14 @@ async function launch(){
   render()
   $('.menu').disabled=true
   $('.controls').hidden=true
+  $('#world').style.overflow='hidden'
   $('#roll').textContent='Passer l’animation'
   try{
     await tumble()
     await travel(start)
   }finally{
     moving=false
+    $('#world').style.overflow=''
     $('#throw').hidden=true
     $('.menu').disabled=false
     board()
@@ -257,7 +223,6 @@ function initBoard(){
   selected=game.roll?(offer(player().pos).index??0):0
   $('#roll').onclick=launch
   $('#back').onclick=board
-  $('#swap').onclick=()=>scenic?worldView():landscape()
   $('#focus').innerHTML=icon('compass')
   $('#focus').onclick=()=>{zoom=1;sizeMap()}
   for(const [id,factor] of [['#plus',1.3],['#minus',1/1.3]]){
@@ -277,7 +242,7 @@ function initBoard(){
   }
   world.onlostpointercapture=()=>world.onpointermove=null
   window.onresize=()=>{
-    if(!moving&&!$('#board').hidden)scenic?landscape():worldView()
+    if(!moving&&!$('#board').hidden)worldView()
   }
   if(finished())market()
   else board()

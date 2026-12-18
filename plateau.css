@@ -1,16 +1,16 @@
 [hidden]{display:none!important}
 #board{height:calc(100dvh - 88px);min-height:510px;display:grid;grid-template-rows:1fr auto}
 #view{position:relative;overflow:hidden;isolation:isolate;background:#073138}
-#world,#local,#throw,#view:after{position:absolute;inset:0}
+#world,#throw,#view:after{position:absolute;inset:0}
 #world{overflow:auto;scrollbar-width:none;cursor:grab;overscroll-behavior:contain}
 #world:active{cursor:grabbing}
 #atlas{position:relative;background:linear-gradient(#06273652,#06273655),url(atlas.png) center/100% 100%}
 #view:after{content:"";pointer-events:none;background:linear-gradient(#031825bc,transparent 24%,transparent 78%,#0318258c)}
-.caption,.controls,#result,#swap{position:absolute;z-index:2}
+.caption,.controls,#result{position:absolute;z-index:2}
 .caption{top:4%;left:5%;pointer-events:none;text-shadow:0 2px 6px #031826}
 .caption small{text-transform:uppercase;letter-spacing:2px;color:var(--a);font-weight:700}
 .caption h1{font-size:clamp(24px,3vw,46px)}
-.controls,#swap,#result{background:#071d2bee;border:1px solid #ffffff42;box-shadow:0 3px 14px #06141c38;border-radius:16px}
+.controls,#result{background:#071d2bee;border:1px solid #ffffff42;box-shadow:0 3px 14px #06141c38;border-radius:16px}
 .controls{top:4%;right:5%;display:flex;align-items:center}
 .controls button{width:53px;height:50px;font-size:26px}
 .controls #focus{font-size:20px;color:var(--a)}
@@ -25,13 +25,7 @@
 .piece{z-index:1;pointer-events:none;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 4px #00131c99)}
 .pawn{height:clamp(48px,8vh,92px);width:auto}
 .players .pawn{height:40px}
-#local{background:linear-gradient(#0418234d,transparent 36%,#05252abd),url(panoramas.png) var(--pos)/201% 202%;background-size:100% 100%,201% 202%}
-#local .node{--size:clamp(85px,13vh,150px);box-shadow:0 0 0 5px #caa16a,0 10px 0 5px #745639,0 18px 16px #041e2fb3}
-#local .node.special{font-size:32px}
-#local .node.here{box-shadow:0 0 0 5px var(--piece),0 10px 0 5px #134450,0 18px 16px #041e2fb3}
-#local strong{top:calc(100% + 19px)}
-#local .pawn{height:clamp(78px,13vh,144px)}
-#swap{right:4%;top:4%;padding:12px 18px}
+
 #result{bottom:4%;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:95%;padding:12px 20px;font-weight:600}
 #result:empty{display:none}
 footer,#summary,#roll,#dice,#throw,.datum{display:flex;align-items:center;justify-content:center}
@@ -60,9 +54,7 @@ body.playing #board{height:calc(100dvh - 104px)}
 .player{gap:5px;font-size:13px}.player span{font-size:12px}.players .pawn{height:27px}
 .caption small{font-size:10px;letter-spacing:1.2px}.caption h1{font-size:23px;margin-top:4px;letter-spacing:-.7px}
 .controls button{width:38px;height:40px;font-size:19px}.controls #focus{font-size:16px}
-#swap{padding:10px 12px}.node{--size:52px}.node.special:not(.here) strong{display:none}
-#local .node.special strong{display:block}#local .node{--size:70px}#local .node.special{font-size:19px}#local .pawn{height:70px}
-#local{background-size:100% 100%,285% 202%}
+.node{--size:52px}.node.special:not(.here) strong{display:none}
 #result{font-size:13px;bottom:2.5%;padding:9px 14px}
 footer{height:142px;display:grid;grid-template-columns:1fr 2fr;gap:10px 0;padding:12px 14px 18px}
 #summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:0;text-align:center}.datum span{font-size:12px}.datum b{font-size:16px}
@@ -71,7 +63,7 @@ footer{height:142px;display:grid;grid-template-columns:1fr 2fr;gap:10px 0;paddin
 @media(max-height:520px){#board,body.playing #board{min-height:480px}}
 @media(max-width:355px){.player{font-size:11px}.caption h1{font-size:19px}.controls button{width:32px}}
 /* Le titre reste lisible sans intercepter les gestes sur le plateau. */
-.caption,.controls,#swap{z-index:2}
+.caption,.controls{z-index:2}
 #view:after{z-index:0}
 #atlas .node{isolation:isolate}
 #atlas .node.here{z-index:1}
@@ -80,13 +72,14 @@ footer{height:142px;display:grid;grid-template-columns:1fr 2fr;gap:10px 0;paddin
   #board .controls button{height:42px}
   #view .node strong{font-size:12px;padding:4px 9px}
   #result{line-height:1.35}
-  #local .node{--size:clamp(54px,8.4vh,74px)}
-  #local .pawn{height:clamp(50px,8.4vh,74px)}
-  #local strong{top:calc(100% + 13px)}
 }
 @media(max-width:370px),(max-height:700px){
-  #local .node{--size:55px}
-  #local .pawn{height:54px}
-  #local strong{top:calc(100% + 10px)}
   #result{padding:5px 8px;bottom:1%;font-size:12px}
 }
+dialog:has(#solo:not([hidden])){padding-top:120px;background:linear-gradient(transparent 25px,#162e3b 125px),url(atlas.png) center 36%/cover}
+dialog:has(#solo:not([hidden])) h2{display:flex;align-items:center;gap:12px}
+dialog:has(#solo:not([hidden])) h2:before{content:"";width:40px;height:40px;background:url(favicon.svg) center/contain}
+dialog summary{color:var(--a);font-weight:600;cursor:pointer}
+#network{font-size:14px;color:var(--muted)}
+#solo{background:var(--a);color:#082330}
+#solo:not([hidden])+#resume{background:transparent;color:inherit;border:1px solid #ffffff50}
