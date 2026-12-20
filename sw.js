@@ -17,6 +17,13 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith('latitude-'))await caches.delete(name)
   await self.clients.claim()
 })()))
+// Réponse marquée « à revérifier » : sinon, après un rechargement, le navigateur peut reprendre
+// pendant dix minutes (en-tête de GitHub Pages) un script encore en mémoire, sans repasser ici.
+const fresh=response=>{
+  const headers=new Headers(response.headers)
+  headers.set('Cache-Control','no-cache')
+  return new Response(response.body,{status:response.status,statusText:response.statusText,headers})
+}
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return
   const url=key(event.request.url)
@@ -30,9 +37,10 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     try{
       const response=await Promise.race([network,new Promise(resolve=>setTimeout(resolve,patience))])
-      if(response&&response.ok)return response
+      if(response&&response.ok)return fresh(response)
     }catch{}
-    return await caches.match(url,{cacheName})||network
+    const copy=await caches.match(url,{cacheName})
+    return copy?fresh(copy):network
   })())
 })
 // La page le demande à chaque retour au premier plan : une version publiée entre-temps
