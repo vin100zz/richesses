@@ -466,4 +466,15 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     onlineReady=true
     if($('#network'))$('#network').textContent='Disponible hors ligne'
   }).catch(()=>$('#notice').textContent='Installation hors ligne impossible. Vérifiez la connexion.')
+  // Nouvelle version publiée : la partie est sauvegardée, on recharge dès que rien n'est en cours
+  // à l'écran (ni animation, ni tour d'ordinateur, ni fenêtre ouverte), ou en arrière-plan.
+  let updated=false
+  const calm=()=>document.hidden||!moving&&!bot()&&!dialog.open
+  const update=()=>{if(updated&&calm())location.reload()}
+  navigator.serviceWorker.addEventListener('message',event=>{if(event.data==='updated'){updated=true;update()}})
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)update()
+    else navigator.serviceWorker.controller?.postMessage('check')
+  })
+  setInterval(update,1000)
 }

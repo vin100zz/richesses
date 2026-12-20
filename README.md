@@ -36,7 +36,7 @@ Les producteurs, parts et prix dans titres.js se fondent sur les tableaux de la 
 
 ## Installation et sauvegardes
 
-Ouvrez le site en ligne et attendez la mention « Disponible hors ligne ». Utilisez ensuite le menu du navigateur pour installer le jeu. Pour une mise à jour, fermez les onglets et la PWA après une première visite en ligne puis rouvrez le jeu.
+Ouvrez le site en ligne et attendez la mention « Disponible hors ligne ». Utilisez ensuite le menu du navigateur pour installer le jeu. Une nouvelle version publiée s’affiche d’elle-même : à chaque ouverture avec connexion, et au retour dans le jeu resté ouvert en arrière-plan, dès qu’aucune animation ni fenêtre n’est en cours. La partie sauvegardée reprend telle quelle. Sans réseau, ou si le réseau tarde plus de quatre secondes, le jeu démarre sur la copie de l’appareil.
 
 Le site enregistre localement le lancer, les opérations validées et les offres d’enchères. Le panier avant validation est temporaire. Une nouvelle partie remplace la sauvegarde V2 de ce navigateur. La clé V1 reste intacte, sans migration vers la nouvelle économie.
 
@@ -46,4 +46,4 @@ Le site enregistre localement le lancer, les opérations validées et les offres
 - Tester les règles avec `node moteur.test.cjs`.
 - Pour les tests navigateur, installer Chrome et exécuter `npm install --no-save --package-lock=false playwright`, puis `node test.cjs`. Un profil isolé est utilisé. Pour tester la publication, passer l’URL complète avec la barre finale en argument.
 
-GitHub Pages sert la racine de main. À chaque mise à jour, changer la version du cache dans sw.js et enregistrer les nouveaux fichiers dans le cache et le serveur local.
+GitHub Pages sert la racine de main. Une mise à jour ne demande rien de plus : sw.js n’a pas de version à changer. Seul un nouveau fichier est à ajouter à la liste de sw.js (pour le hors ligne) et au serveur local.
