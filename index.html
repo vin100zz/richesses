@@ -9,110 +9,27 @@
 <link rel="icon" href="./favicon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <title>Latitude • Tour du monde</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--a:#51e6d3;--line:#ffffff20;--muted:#bad0d7}
-body{margin:0;color:#f6fbfb;background:radial-gradient(ellipse at 42% 23%,#123b45,transparent 65%),#081923;font:19px "Segoe UI",sans-serif}
-button{color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit}
-button:focus-visible{outline:3px solid white;outline-offset:5px}
-button:disabled{opacity:.55;cursor:default}
-svg{width:1.28em;height:1.28em;vertical-align:middle;flex:none}
-header,.brand,.players,.round,.player,.top,.wallet,.country,.price,.stock,.actions,#buy,.row,.panel,.stats{display:flex;align-items:center;gap:12px}
-header,.top,.panel{justify-content:space-between}
-header{height:88px;padding:0 5%;background:#081b25cc;border-bottom:1px solid var(--line)}
-.brand{font-size:34px;letter-spacing:-1.6px;font-weight:750}
-.brand svg,.wallet svg,.row svg,.turn,#network{color:var(--a)}
-.players{gap:40px}.player{font-weight:600}.player span{color:var(--muted);font-weight:400}
-.player i,.tick,.badge,.menu{display:grid;place-items:center;border-radius:50%}
-.player i{background:#176659;width:40px;height:40px}.player+.player i{background:#9e503d}
-.menu{width:42px;height:42px;margin-left:12px}.menu:hover,#pass:hover,#reset:hover{background:#ffffff12}
-main{width:min(88%,1570px);min-height:calc(100svh - 88px);margin:auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(28px,5vh,64px);padding:36px 0}
-.turn,.country{font-size:15px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
-.turn svg{margin-right:8px}h1,h2,p{margin:0}h1{font-size:clamp(42px,4vw,64px);letter-spacing:-.05em;line-height:1.15;margin-top:8px}
-.wallet svg{width:42px;height:42px}.wallet b,.row b{display:block;font-size:clamp(20px,1.55vw,28px)}.wallet span,.row span,.stock{font-size:17px;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw}
-.card,.panel,dialog{background:#162e3b;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 32px #0002}
-.card{position:relative;padding-bottom:22px;transition:background .18s,box-shadow .18s}
-.card:hover{background:#1b3c49}
-.card[aria-pressed=true]{background:#134348;border-color:var(--a);box-shadow:0 0 0 2px var(--a),0 0 32px #20e1be26}
-.scene{display:block;width:100%;height:clamp(120px,19vh,230px);border-radius:21px 21px 0 0;mask-image:linear-gradient(black 58%,transparent)}
-.country,.tick{position:absolute;z-index:1;top:15px}
-.country{left:15px;background:#081923df;border-radius:32px;padding:7px 13px;font-size:14px;letter-spacing:1px;gap:8px}
-.country svg{width:23px;height:15px;background:white;border-radius:3px}
-.tick{right:15px;background:var(--a);color:#08262b;width:36px;height:36px;display:none}
-[aria-pressed=true] .tick{display:grid}
-.badge{width:min(40%,14vh);aspect-ratio:1;margin:max(-8vh,-23%) auto 10px;position:relative;background:#fff7e6;box-shadow:0 5px 16px #0004,0 0 0 4px #ffffff42}
-.badge svg{width:76%;height:76%}.name{display:block;font-size:clamp(30px,2.4vw,42px);letter-spacing:-.04em;font-weight:650}
-.price,.stock,#buy{justify-content:center}.price{font-size:24px;font-weight:650;margin-top:6px;gap:8px}
-.coin{border-radius:50%;width:.86em;height:.86em;background:#ffc75a;border:3px solid #ffe198;box-shadow:0 2px #c78424}
-.stock{margin:18px 9% 0;padding-top:14px;border-top:1px solid var(--line);gap:8px}
-.panel{padding:30px 34px}.stats{flex:1;justify-content:space-between;margin-right:4vw}.row svg{font-size:29px}.row:nth-child(2) b{color:var(--a)}
-.actions button,dialog button{height:64px;border-radius:14px;font-weight:700;padding:0 26px}
-#pass,#reset{border:1px solid #ffffff50}#buy,#resume{background:var(--a);color:#062729}#buy:enabled:hover,#resume:hover{background:#81f5e5}
-dialog{color:inherit;width:min(92%,460px);padding:28px;font-size:16px;line-height:1.55}
-dialog h2{color:var(--a);font-size:30px;letter-spacing:-1px}dialog p{margin:14px 0}dialog button{width:100%;height:50px;margin-top:10px}dialog::backdrop{background:#020e16bc;backdrop-filter:blur(7px)}
-#notice{text-align:center;color:#ffd483}
-@media(max-width:1300px){.row svg{display:none}.panel{padding:20px}.actions button{padding:0 14px}.stats{margin-right:1vw}main{width:93%}.players{gap:18px}}
-@media(max-width:1000px){
-body{font-size:14px}header{height:60px;padding:0 4% 0 5%}.brand{font-size:23px;gap:6px;letter-spacing:-1px}.players{display:none}.round{gap:7px;font-size:13px}.menu{margin:0 -8px 0 0;font-size:17px}
-main{width:91%;max-width:510px;min-height:calc(100svh - 60px);padding:16px 0;gap:clamp(14px,2.6vh,26px)}
-.turn,.country{font-size:10px;letter-spacing:1px}.turn svg{margin-right:4px}h1{font-size:32px;margin-top:4px}.wallet{gap:7px}.wallet svg{width:24px;height:24px}.wallet span,.row span,.stock{font-size:12px}.wallet b,.row b{font-size:17px}
-.cards{grid-template-columns:1fr 1fr;gap:16px}.card{padding-bottom:10px;border-radius:14px}.scene{height:clamp(76px,11.7vh,135px);border-radius:13px 13px 0 0}
-.country{top:7px;left:7px;padding:4px 7px;font-size:9px;letter-spacing:.6px;gap:5px}.country svg{width:16px;height:11px}.tick{top:7px;right:7px;width:23px;height:23px}
-.badge{width:min(44%,8.6vh);margin:max(-5.3vh,-25%) auto 3px;box-shadow:0 3px 8px #0004,0 0 0 2px #fff5}
-.name{font-size:22px}.price{margin-top:1px;font-size:16px;gap:6px}.coin{border-width:2px}.stock{margin-top:6px;padding-top:5px;gap:5px}
-.panel{display:block;padding:14px 10px;border-radius:16px}.stats{margin:0 0 14px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:0}.row{justify-content:center;text-align:center}.row b{font-size:16px}.actions{gap:10px}.actions button{padding:0;flex:1;height:48px;border-radius:11px;gap:6px;font-size:15px}.actions #buy{flex:2}
-}
-@media(max-width:360px){.row span{font-size:10px}.actions button{font-size:13px}.country{font-size:8px}.cards{gap:12px}}
-.scene{background:url(panoramas.png) var(--pos)/201% 202%;mask-image:linear-gradient(black 54%,#000b 74%,transparent)}
-.badge{background:radial-gradient(circle at 42% 28%,#fffef9,#fff6e2 65%,#edcea0);border:2px solid #fff9e9;box-shadow:0 6px 12px #00131b66,0 0 0 3px #ffffff45;overflow:hidden;isolation:isolate}
-.badge:after{content:"";width:85%;aspect-ratio:1;background:url(relief.png) var(--pos)/200% 200%;mix-blend-mode:multiply}
-.card{background:linear-gradient(#203d4c,#132936)}
-.card[aria-pressed=true]{background:linear-gradient(#19585a,#12393e);box-shadow:0 0 0 2px var(--a),0 0 24px #20e1be30}
-#buy{background:linear-gradient(155deg,#6cf2dc,#32cdbf);box-shadow:inset 0 1px #ffffff80,0 3px 0 #08756e}
-.coin{background:linear-gradient(145deg,#ffe183,#e99c26)}
-@media(max-width:1000px){.badge{border-width:1px;box-shadow:0 4px 8px #00131b66,0 0 0 2px #ffffff45}}
-</style><link rel="stylesheet" href="./plateau.css">
+<link rel="stylesheet" href="plateau.css">
 <body>
-<script>
-const paths={
-compass:'<circle cx="12" cy="12" r="9"/><path d="M12 0v5m0 14v5M0 12h5m14 0h5"/><path fill="currentColor" d="M18 5l-4 9-9 5 5-9z"/>',
-user:'<circle cx="12" cy="7" r="4"/><path d="M4 21q0-8 8-8t8 8z"/>',
-menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
-round:'<path d="M4 3h16M4 21h16M6 3q0 7 6 9-6 2-6 9m12-18q0 7-6 9 6 2 6 9"/><path fill="currentColor" d="M8 20l4-4 4 4z"/>',
-wallet:'<path d="M20 8V6H5a2 2 0 0 1 0-4h13v4M3 4v15q0 2 2 2h15v-5M21 10h-5a3 3 0 0 0 0 6h5z"/><circle cx="16" cy="13" r=".6"/>',
-box:'<path d="M12 2l10 5v10l-10 5-10-5V7zM2 7l10 5 10-5m-10 5v10M7 5l10 5v4"/>',
-coins:'<ellipse cx="9" cy="6" rx="7" ry="3"/><path d="M2 6v10q0 3 7 3M2 11q0 3 7 3m7-8v2"/><circle cx="16" cy="16" r="6"/>',
-up:'<path d="M2 18l7-7 4 4 9-10m-7 0h7v7"/>',
-check:'<path stroke-width="3" d="M4 12l5 5L20 6"/>',
-cart:'<path d="M1 3h3l3 13h12l3-10H5"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>'}
-const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n=='compass'?1.2:1.8}" stroke-linecap="round" stroke-linejoin="round">${paths[n]}</svg>`
-const flags=['<path fill="#20954c" d="M0 0h30v20H0z"/><path fill="#ffdf29" d="M2 10l13-8 13 8-13 8z"/><circle fill="#243d98" cx="15" cy="10" r="5"/>','<path fill="#164698" d="M0 0h10v10H0z"/><text x="1" y="8" fill="white" font-size="9">★</text><path fill="#dc3434" d="M0 10h30v10H0z"/>','<path fill="#df2838" d="M0 0h7v20H0zM23 0h7v20h-7zM15 3l2 5 4-2-2 4 3 1-6 3-1 4-1-4-6-3 3-1-2-4 4 2z"/>','<path fill="#e42a37" d="M0 0h30v10H0z"/>']
-
-const items=[['Brésil','Café'],['Chili','Cuivre'],['Canada','Blé'],['Indonésie','Riz']]
-</script><header><div class="brand">Latitude</div><div class="players"></div><div class="round"><span id="round"></span><button aria-label="Menu" class="menu"></button></div></header>
-<p id="notice"></p>
-<section id="board" aria-label="Plateau">
-  <div id="view">
-    <div id="world"><div id="atlas"></div></div>
-    <div class="caption"><small id="actor"></small><h1 id="place"></h1></div>
-    <div class="controls">
-      <button id="minus" aria-label="Dézoomer">−</button>
-      <button id="plus" aria-label="Zoomer">+</button>
-      <button id="focus" aria-label="Recentrer"></button>
-    </div>
-    <div id="throw" hidden></div>
-    <div id="result" role="status"></div>
+<header></header>
+<div id="notice" role="status"></div>
+<section id="view">
+  <div id="world"><div id="atlas"></div></div>
+  <div class="caption"><small id="actor"></small><h1>Tour du monde</h1></div>
+  <div class="tools">
+    <button id="minus" aria-label="Dézoomer">−</button>
+    <button id="plus" aria-label="Zoomer">+</button>
+    <button id="home" class="a" aria-label="Recentrer"></button>
   </div>
-  <footer>
-    <div id="summary"></div>
-    <div id="dice"></div>
-    <button id="roll">Lancer les dés</button>
-  </footer>
+  <div id="throw" hidden></div>
+  <div class="legend" id="result" role="status"></div>
 </section>
-<main hidden>
-<div class="top"><div><div class="turn"><span id="turn"></span></div><h1>Le marché</h1><button id="back"></button></div><div class="wallet"><div><span>Votre solde</span><b id="balance"></b></div></div></div>
-<div class="cards"></div>
-<section class="panel"><div class="stats" aria-live="polite"></div><div class="actions"><button id="pass">Passer</button><button id="buy"></button></div></section>
-</main>
-<dialog><h2></h2><div id="details"></div><button id="solo" hidden>Jouer en solo</button><button id="resume">Continuer</button><button id="reset">Nouvelle partie</button></dialog><script src="./plateau.js"></script><script src="./jeu.js"></script></body></html>
+<footer></footer>
+<main hidden></main>
+<dialog></dialog>
+<script src="titres.js"></script>
+<script src="moteur.js"></script>
+<script src="dessin.js"></script>
+<script src="plateau.js"></script>
+<script src="jeu.js"></script>
+</body></html>
