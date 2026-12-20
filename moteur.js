@@ -49,13 +49,57 @@ function initial(n=2,solo=false,mode='express',region='asia'){
   }
   return {mode,region,solo,round:1,active:0,deck,owners:Array(144).fill(-1),roll:null,
     end:mode==='chrono'?Date.now()+1800000:0,log:[],players:Array.from({length:n},(_,id)=>({
-      id,name:solo?(id?'Maya':'Vous'):'Joueur '+(id+1),cash:[0,0,100,66,50,40,33][n]*1e6,
+      id,name:solo?(id?['','Maya','Léo','Inès','Noé','Jade'][id]:'Vous'):'Joueur '+(id+1),cash:[0,0,100,66,50,40,33][n]*1e6,
       pos:0,laps:0,jokers:0,out:false,skip:false
     }))}
 }
 const player=()=>game.players[game.active]
 const live=()=>game.players.filter(p=>!p.out)
-const bot=()=>game.solo&&game.active===1&&!game.over
+const ai=p=>game.solo&&p.id!==0&&p.ally!==1
+const bot=()=>ai(player())&&!game.over
+const tint=p=>colors[p.pawn??p.id]
+function prepare(level,start,limit,manual){
+  const pool=titles.slice()
+  if(game.mode==='express'){
+    for(let i=0;i<6;i++)for(const p of game.players){
+      const [t]=pool.splice(Math.floor(Math.random()*pool.length),1)
+      game.owners[t.id]=p.id
+      p.cash-=t.cost
+    }
+  }
+  let contenders=game.players
+  const draws=[]
+  do{
+    const rolls=contenders.map(p=>[p,1+Math.floor(Math.random()*6)])
+    const best=Math.max(...rolls.map(x=>x[1]))
+    draws.push(rolls.map(([p,d])=>p.name+' · '+d).join(' / '))
+    contenders=rolls.filter(x=>x[1]===best).map(x=>x[0])
+    // En cas d’égalité répétée, départage uniforme.
+    if(draws.length===8)contenders=[contenders[Math.floor(Math.random()*contenders.length)]]
+  }while(contenders.length>1)
+  const first=contenders[0].id
+  for(const p of game.players){p.pos=start;p.distance=0}
+  Object.assign(game,{level,first,active:first,limit,manual,draws,end:0})
+  note('Départ · '+label(start)+' · '+player().name)
+}
+const timedOut=()=>game.end&&Date.now()>=game.end
+const finished=()=>live().length<=1||timedOut()||
+  (game.mode==='express'&&game.players.filter(p=>p.out&&!p.joined).length>=2)||
+  (game.mode==='conquest'&&game.round>(game.limit||10))
+const production=()=>kind()==='prize'?1:kind()
+function beginClaims(){
+  if(game.claims||!game.roll)return
+  const dues=payments().map(([p,v])=>[p.id,v])
+  const pending=dues.filter(([id])=>game.manual&&!ai(game.players[id])).map(([id])=>id)
+  game.claims={dues,pending,until:Date.now()+10000}
+}
+function claim(id){
+  const c=game.claims
+  if(!c||Date.now()>=c.until||!c.pending.includes(id))return
+  c.pending=c.pending.filter(i=>i!==id)
+  note(game.players[id].name+' · Redevance réclamée')
+}
+const waiting=()=>game.claims?.pending.length&&Date.now()<game.claims.until
 const portfolio=p=>titles.filter(t=>game.owners[t.id]===p.id)
 const worth=p=>portfolio(p).reduce((v,t)=>v+t.cost,p.cash)
 const part=(p,r)=>titles.slice(r*6,r*6+6).reduce((sum,t)=>sum+(game.owners[t.id]===p.id?t.share:0),0)
@@ -79,9 +123,10 @@ function drawAmount(){
   return Math.sign(amount)*Math.min(40,Math.abs(amount)*count)*100000
 }
 function payments(){
-  const k=kind()
+  if(game.claims?.dues)return game.claims.dues.filter(([id])=>!game.claims.pending.includes(id)).map(([id,v])=>[game.players[id],v])
+  const k=production()
   if(typeof k!=='number')return []
-  return live().filter(p=>p!==player()).map(p=>[p,royalty(k,part(p,k))]).filter(([,v])=>v)
+  return live().filter(p=>p!==player()&&!game.claims?.pending.includes(p.id)).map(p=>[p,royalty(k,part(p,k))]).filter(([,v])=>v)
 }
 function balanceChange(){
   let delta=game.roll[0]===game.roll[1]?-game.roll[0]*1e6:0
@@ -90,11 +135,14 @@ function balanceChange(){
   return delta-payments().reduce((sum,[,v])=>sum+v,0)
 }
 function rollTurn(values){
-  if(game.over||game.roll)return
+  if(game.over||game.roll||game.auction||game.proposal||timedOut())return
   const p=player()
   game.roll=values
-  p.pos+=values[0]+values[1]
-  if(p.pos>=stops.length){p.pos-=stops.length;p.laps++}
+  const steps=values[0]+values[1]
+  p.distance=(p.distance??(p.laps*stops.length+p.pos))+steps
+  p.laps=Math.floor(p.distance/stops.length)
+  p.pos=(p.pos+steps)%stops.length
+  game.claims=null
   game.event=null
   if(kind()==='news'){
     game.event=game.deck.shift()
@@ -105,41 +153,61 @@ function rollTurn(values){
 function auctionRequired(){
   return kind()==='hammer'&&live().length>2&&player().laps>0&&portfolio(player()).length>0
 }
-function auctionLots(){
+function grouped(cards){
   const lots=[]
-  for(const t of portfolio(player())){
-    const set=portfolio(player()).filter(x=>x.r===t.r)
+  for(const t of cards){
+    const set=cards.filter(x=>x.r===t.r)
     if(set.length<4)lots.push([t.id])
     else if(set[0]===t)lots.push(set.map(x=>x.id))
   }
   return lots
 }
+const auctionLots=()=>grouped(portfolio(player()))
 const auctionCount=()=>Math.min(game.roll[1],portfolio(player()).length)
-function startAuction(ids){
-  if(!auctionRequired()||game.auction||ids.length<auctionCount()||new Set(ids).size!==ids.length)return
-  const selected=auctionLots().filter(l=>l.some(i=>ids.includes(i)))
-  if(selected.flat().length!==ids.length||!selected.flat().every(i=>ids.includes(i)))return
-  game.auction={ids,bid:ids.reduce((v,i)=>v+titles[i].cost/2,0),leader:-1,until:Date.now()+10000}
+const faceValue=ids=>ids.reduce((v,i)=>v+titles[i].cost,0)
+function openLots([ids,...queue],type){
+  game.auction={ids,queue,type,bid:faceValue(ids)/2,leader:-1,until:Date.now()+10000}
 }
-function bid(id){
+function validLots(ids){
+  const target=auctionCount()
+  const selected=auctionLots().filter(l=>l.some(i=>ids.includes(i)))
+  return ids.length>=target&&new Set(ids).size===ids.length&&
+    selected.flat().every(i=>ids.includes(i))&&selected.flat().length===ids.length&&
+    selected.every(l=>ids.length-l.length<target)
+}
+function startAuction(ids){
+  if(!auctionRequired()||game.auction||!validLots(ids))return
+  openLots(auctionLots().filter(l=>ids.includes(l[0])),'forced')
+}
+const nextPrice=a=>a.bid+(a.leader<0?0:100000)
+function bid(id,price){
   const a=game.auction,b=game.players[id]
   if(!a||!b||b.out||id===game.active||id===a.leader||Date.now()>=a.until)return
-  const price=a.bid+(a.leader===-1?0:100000)
-  if(price>b.cash)return
+  price??=nextPrice(a)
+  if(!Number.isSafeInteger(price)||price<nextPrice(a)||price>b.cash)return
   Object.assign(a,{leader:id,bid:price,until:Date.now()+10000})
 }
-function closeAuction(){
+function closeAuction(decision){
   const a=game.auction
-  if(!a||Date.now()<a.until)return
+  if(!a)return
+  const sale=a.type==='sale'
+  if(!sale&&Date.now()<a.until)return
+  if(sale&&decision===undefined&&Date.now()<a.until)return
+  game.auction=null
+  if(sale&&(!decision||Date.now()>=a.until||a.leader<0)){
+    note('Proposition de vente retirée')
+    return
+  }
   if(a.leader>=0)game.players[a.leader].cash-=a.bid
-  player().cash+=a.bid
+  if(a.type!=='bank')player().cash+=a.bid
   a.ids.forEach(id=>game.owners[id]=a.leader)
   note('Enchères · '+(game.players[a.leader]?.name||'Banque')+' · '+money(a.bid))
-  game.auction=null
-  settle([], 'sold')
+  if(a.queue?.length)openLots(a.queue,a.type)
+  else if(a.type==='bank')advance()
+  else if(!sale)settle([], 'sold')
 }
 function settle(ids=[],action=''){
-  if(!game.roll||game.over||game.auction)return false
+  if(!game.roll||game.over||game.auction||waiting())return false
   if(action==='protect'&&(!auctionRequired()||!player().jokers))return false
   const p=player(),k=kind(), options=available()
   if(ids.length>6||new Set(ids).size!==ids.length||!ids.every(id=>options.some(t=>t.id===id)))return false
@@ -159,10 +227,12 @@ function settle(ids=[],action=''){
   p.cash+=delta-cost
   for(const [to,v] of transfers){
     to.cash+=v
-    note(p.name+' → '+to.name+' · '+names[k]+' · '+money(v))
+    note(p.name+' → '+to.name+' · '+names[production()]+' · '+money(v))
   }
   let what=ids.length?ids.map(id=>titles[id].name).join(', '):action==='joker'?'Joker acheté':action==='protect'?'Joker utilisé':action==='sold'?'Vente conclue':k==='news'?news[game.event][0]:k==='customs'?'Prochain tour sauté':k==='prize'?'Prime':'Aucun achat'
+  let returned=[]
   if(p.cash<0){
+    returned=grouped(portfolio(p))
     p.cash=0;p.out=true;p.jokers=0
     game.owners=game.owners.map(o=>o===p.id?-1:o)
     what='Faillite'
@@ -170,15 +240,18 @@ function settle(ids=[],action=''){
   game.last=p.name+' · '+what+(delta!==cost?' · '+short(delta-cost):'')
   note(game.last)
   game.roll=null
-  advance()
+  game.claims=null
+  game.consulted=false
+  if(returned.length&&!finished()&&live().length>=2)openLots(returned,'bank')
+  else advance()
   return true
 }
 function advance(){
-  if(live().length<=1){game.over=true;return}
+  if(finished()){game.over=true;return}
   do{
     game.active=(game.active+1)%game.players.length
-    if(!game.active)game.round++
-    if((['express','conquest'].includes(game.mode)&&game.round>10)||(game.end&&Date.now()>=game.end)){
+    if(game.active===(game.first||0))game.round++
+    if(finished()){
       game.over=true;return
     }
     const p=player()
@@ -188,21 +261,6 @@ function advance(){
     note(p.name+' · Tour sauté en douane')
   }while(true)
 }
-function computerChoice(){
-  const p=player()
-  let budget=p.cash+Math.min(0,balanceChange())
-  const score=t=>((royalty(t.r,part(p,t.r)+t.share)-royalty(t.r,part(p,t.r)))+t.share*60000)/t.cost+
-    (game.mode==='conquest'&&group(t.zone)===game.region?10:0)
-  const ids=[]
-  for(const t of available().sort((a,b)=>score(b)-score(a))){
-    if(ids.length===6)break
-    if(t.cost<=budget&&((game.round>=9&&game.mode==='express')||budget-t.cost>=4000000)){
-      ids.push(t.id);budget-=t.cost
-    }
-  }
-  return ids
-}
-
 function allianceFee(p){
   return (worth(p)-p.cash)/2
 }
@@ -211,7 +269,7 @@ function joinPlayers(other){
   if(!q||game.over||game.roll||q===p||q.out||live().length<3||p.ally||q.ally)return false
   const a=allianceFee(p),b=allianceFee(q)
   if(a>p.cash||b>q.cash)return false
-  if(b>a){p.pos=q.pos;p.laps=q.laps}
+  if(b>a){p.pos=q.pos;p.laps=q.laps;p.distance=q.distance;p.pawn=q.pawn??q.id}
   p.cash+=q.cash-a-b
   p.jokers+=q.jokers
   p.ally=q.id+1
@@ -220,4 +278,115 @@ function joinPlayers(other){
   game.owners=game.owners.map(o=>o===q.id?p.id:o)
   note(p.name+' · Alliance · '+money(a+b)+' versés à la banque')
   return true
+}
+// Une proposition désigne une production entière de chaque côté, ou un lot contre de l’argent.
+function bundle(p,r){
+  return portfolio(p).filter(t=>t.r===r).map(t=>t.id)
+}
+function executeOffer(o){
+  const seller=game.players[o.from],buyer=game.players[o.to]
+  if(!seller||!buyer||seller===buyer||seller.out||buyer.out||game.auction||game.over)return false
+  if(!Number.isSafeInteger(o.price)||o.price<0||o.price>buyer.cash||!o.send.length)return false
+  if(!o.send.every(id=>game.owners[id]===seller.id)||!o.take.every(id=>game.owners[id]===buyer.id))return false
+  if(!o.take.length){
+    if(!o.price||seller!==player())return false
+    game.auction={type:'sale',ids:o.send,bid:o.price,leader:buyer.id,until:Date.now()+10000}
+  }else{
+    for(const id of o.send)game.owners[id]=buyer.id
+    for(const id of o.take)game.owners[id]=seller.id
+    buyer.cash-=o.price
+    seller.cash+=o.price
+    note(seller.name+' ↔ '+buyer.name+' · '+names[titles[o.send[0]].r]+' / '+names[titles[o.take[0]].r]+' · '+short(o.price))
+  }
+  return true
+}
+const difficulty=()=>game.level??1
+const reserve=()=>[1000000,4000000,6500000][difficulty()]
+// Valeur marginale des paliers, du territoire visé et du blocage d’un concurrent.
+function valuation(p,ids,owned=false){
+  if(!ids.length)return 0
+  let value=faceValue(ids)
+  for(const r of new Set(ids.map(i=>titles[i].r))){
+    const cards=ids.map(i=>titles[i]).filter(t=>t.r===r)
+    const share=cards.reduce((v,t)=>v+t.share,0)
+    const base=part(p,r)-(owned?share:0)
+    const gain=royalty(r,base+share)-royalty(r,base)
+    value+=gain*[.1,.65,1.15][difficulty()]
+    if(game.mode==='conquest')value+=cards.filter(t=>group(t.zone)===game.region).length*3000000
+    if(difficulty()===2){
+      if(base)value+=share*20000
+      if(live().some(q=>q!==p&&part(q,r)>=50))value+=500000
+    }
+  }
+  return value
+}
+function computerChoice(){
+  const p=player(),ids=[]
+  let budget=p.cash+Math.min(0,balanceChange())-reserve()
+  const score=t=>valuation(p,[t.id])/t.cost
+  for(const t of available().sort((a,b)=>score(b)-score(a))){
+    if(ids.length===6)break
+    if(t.cost<=budget){ids.push(t.id);budget-=t.cost}
+  }
+  return ids
+}
+function computerLots(){
+  const cost=l=>valuation(player(),l,true)/l.length
+  const ids=[]
+  for(const lot of auctionLots().sort((a,b)=>cost(a)-cost(b))){
+    ids.push(...lot)
+    if(ids.length>=auctionCount())break
+  }
+  for(const lot of auctionLots()){
+    if(ids.includes(lot[0])&&ids.length-lot.length>=auctionCount())
+      ids.splice(ids.indexOf(lot[0]),lot.length)
+  }
+  return ids
+}
+function computerBid(){
+  const a=game.auction
+  const offers=live().filter(p=>ai(p)&&p!==player()&&p.id!==a.leader).map(p=>{
+    const cap=Math.min(p.cash-reserve(),valuation(p,a.ids)*[.75,.9,.98][difficulty()])
+    return {p,cap:Math.floor(cap/100000)*100000}
+  }).filter(x=>x.cap>=nextPrice(a)).sort((x,y)=>y.cap-x.cap)
+  if(!offers.length)return false
+  const {p,cap}=offers[0]
+  bid(p.id,Math.min(cap,nextPrice(a)+Math.floor((cap-nextPrice(a))/300000)*100000))
+  return true
+}
+function acceptable(o){
+  const p=game.players[o.to]
+  const max=Math.min(p.cash-reserve(),valuation(p,o.send)-valuation(p,o.take,true))
+  return Math.floor(max/100000)*100000
+}
+function willing(p,q){
+  if(p.ally||q.ally||live().length<3||p.cash<allianceFee(p)||q.cash<allianceFee(q))return false
+  const leader=Math.max(...live().map(worth))
+  return worth(p)<leader*.8&&worth(q)<leader*.9&&worth(q)>worth(p)*.4&&
+    worth(q)>allianceFee(q)+allianceFee(p)
+}
+function computerOffer(){
+  const p=player()
+  if(game.round<2||live().length<2)return
+  const peers=live().filter(q=>q!==p)
+  for(const q of peers)if(willing(p,q)&&(!ai(q)||willing(q,p))&&game.round%3===0)
+    return {from:p.id,to:q.id,union:true}
+  const sets=q=>[...new Set(portfolio(q).map(t=>t.r))].map(r=>bundle(q,r))
+  const offers=[]
+  for(const send of sets(p)){
+    const loss=valuation(p,send,true)
+    for(const q of peers){
+      if(p.cash<reserve()&&q.cash>faceValue(send)){
+        const price=Math.ceil(faceValue(send)*.7/100000)*100000
+        offers.push({from:p.id,to:q.id,send,take:[],price,gain:price})
+      }
+      for(const take of sets(q)){
+        if(!part(p,titles[take[0]].r)||!part(q,titles[send[0]].r)||titles[take[0]].r===titles[send[0]].r)continue
+        const gain=valuation(p,take)-loss
+        const o={from:p.id,to:q.id,send,take,price:0,gain}
+        if(gain>0&&acceptable(o)>=0)offers.push(o)
+      }
+    }
+  }
+  return offers.sort((a,b)=>b.gain-a.gain).find(o=>ai(game.players[o.to])?acceptable(o)>=o.price:game.round%3===0)
 }

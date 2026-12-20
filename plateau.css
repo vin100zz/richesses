@@ -179,3 +179,9 @@ dialog .entry{font-size:14px}
 dialog .data{margin-top:6px}
 dialog .inside p{font-size:16px}
 }
+.pairFields:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog [hidden]{display:none}
+dialog select{max-width:100%}
+dialog .soft{height:auto;min-height:48px}
+dialog details details{padding-left:12px;border-left:2px solid #51e6d34d}
+#seconds{color:var(--a);font-variant-numeric:tabular-nums}

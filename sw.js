@@ -1,4 +1,4 @@
-const version='latitude-v7'
+const version='latitude-v8'
 const files=['./','./index.html','./jeu.js','./moteur.js','./titres.js','./dessin.js','./icons.png','./art.png','./plateau.js','./plateau.css','./atlas.png','./relief.png','./app.webmanifest','./favicon.svg','./favicon-32.png','./apple-touch-icon.png','./icon-192.png','./icon-512.png']
 self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>cache.addAll(files))))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

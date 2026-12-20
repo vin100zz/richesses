@@ -69,7 +69,7 @@ function drawMap(){
   const path=[...stops,stops[0]].map(([x,y])=>x+','+y).join(' ')
   $('#atlas').innerHTML=`<svg class="route" viewBox="0 0 1920 842" preserveAspectRatio="none"><polyline points="${path}" fill="none" stroke="#fff1bc" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12" vector-effect="non-scaling-stroke"/></svg>`+
     stops.map((s,i)=>`<button data-do="inspect" data-id="${i}" aria-label="${label(i)}" title="${label(i)}" style="${at(s)}" class="node ${s[3]?'':'special'} ${i===player().pos?'here':''}">${s[3]?medal(s[2])+'<strong>'+s[3].replace('Europe méditerranéenne','Europe méd.')+'</strong>':emblem(s[2])}</button>`).join('')+
-    live().map(p=>`<div class="piece" id="token${p.id}" aria-label="${p.name}" style="color:${colors[p.id]}">${pawn(p.id+1)}</div>`).join('')
+    live().map(p=>`<div class="piece" id="token${p.id}" aria-label="${p.name}" style="color:${tint(p)}">${pawn((p.pawn??p.id)+1)}</div>`).join('')
   for(const p of live()){
     const group=live().filter(q=>q.pos===p.pos)
     position(p,stops[p.pos],(group.indexOf(p)-(group.length-1)/2)*29)
@@ -85,15 +85,15 @@ function board(){
   header()
   $('main').hidden=true
   $('#view').hidden=$('footer').hidden=false
-  document.body.style.setProperty('--token',colors[game.active])
-  $('#actor').textContent=bot()?'Maya · Ordinateur':game.solo?'À vous de jouer':player().name+' · À vous'
+  document.body.style.setProperty('--token',tint(player()))
+  $('#actor').textContent=bot()?player().name+' · Ordinateur':game.solo?'À vous de jouer':player().name+' · À vous'
   const k=kind()
   const action=!game.roll?'Lancer les dés':typeof k==='number'||regions[k]||k==='compass'?'Voir le marché':label(player().pos)
-  $('footer').innerHTML=metric('compass','Position','<span id="location"></span>')+metric('wallet',bot()?'Solde de Maya':'Votre solde',short(player().cash))+metric('cards','Titres',portfolio(player()).length)+
+  $('footer').innerHTML=metric('compass','Position','<span id="location"></span>')+metric('wallet',bot()?'Solde · '+player().name:'Votre solde',short(player().cash))+metric('cards','Titres',portfolio(player()).length)+
     '<div id="dice">'+dice(game.roll||[5,4])+'</div><button id="roll" class="btn" data-do="roll">'+icon(game.roll?'cards':'dice')+action+'</button>'
   footerInfo(player().pos)
   if(game.over){$('#roll').dataset.do='finish';$('#roll').textContent='Classement'}
-  if(bot()){$('#roll').disabled=true;$('#roll').textContent='Maya joue…'}
+  if(bot()){$('#roll').disabled=true;$('#roll').textContent=player().name+' joue…'}
   $('#result').innerHTML=game.roll?game.roll.join(' + ')+' = '+total()+' · '+label(player().pos)+(typeof k==='number'?' · '+names[k]:''):
     game.last||['Actualité','Joker','Enchères','Choix'].map((l,i)=>'<span>'+icon(['news','star','hammer','compass'][i])+l+'</span>').join('')
   drawMap()
@@ -118,7 +118,7 @@ async function travel(start){
 }
 async function launch(){
   if(moving){skip=true;return}
-  if(game.over||dialog.open)return
+  if(game.over||dialog.open||timedOut())return
   if(game.roll){arrival();return}
   const start=player().pos
   moving=true
@@ -138,6 +138,7 @@ async function launch(){
     $('#throw').hidden=true
     board()
   }
+  onLanding()
 }
 function initMap(){
   $('#home').innerHTML=icon('compass')

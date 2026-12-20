@@ -21,7 +21,14 @@ Object.assign(paths,{
 })
 let count=0
 function pawn(n){
-const id='p'+count++, [a,b,c,d]=n===1?['#c2fff6','#43f4d8','#00a599','#035057']:['#ffe9b6','#ff9363','#e74732','#8e2421']
+const id='p'+count++, [a,b,c,d]=[
+  ['#c2fff6','#43f4d8','#00a599','#035057'],
+  ['#ffe9b6','#ff9363','#e74732','#8e2421'],
+  ['#fff8dd','#ffda8a','#db921a','#854807'],
+  ['#eaf6ff','#9bcaff','#3980de','#153879'],
+  ['#ffeaff','#edaaff','#b452ca','#632377'],
+  ['#f4ffe4','#b5ee85','#66b335','#255829']
+][n-1]
 return `<svg class="pawn" viewBox="0 0 76 100">
 <defs><radialGradient id="${id}" cx=".28" cy=".2" r=".83"><stop stop-color="${a}"/><stop offset=".32" stop-color="${b}"/><stop offset=".78" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>
 <linearGradient id="${id}l"><stop stop-color="${c}"/><stop offset=".22" stop-color="${b}"/><stop offset=".56" stop-color="${c}"/><stop offset=".85" stop-color="${d}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
