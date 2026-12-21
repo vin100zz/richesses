@@ -26,6 +26,14 @@ Le patrimoine correspond au solde et aux prix d’achat initiaux des titres. Les
 - Un Joker coûte 3 M€, dispense d’une vente forcée et retourne dans la réserve de 13 exemplaires. À deux, enchères et Jokers sont neutralisés.
 - Une dette impossible à régler provoque la faillite. La banque couvre les redevances dues et remet les lots en vente si la partie continue.
 
+## Plateau et bilan économique
+
+Les anneaux de couleur indiquent qui détient les titres d’une zone. Chaque couleur occupe une part proportionnelle au nombre de titres détenus parmi les titres achetés. Touchez une étape pour consulter les propriétaires. Le bandeau des joueurs défile horizontalement et ouvre le bilan du joueur sélectionné.
+
+Les commandes du plateau règlent le son, le thème et la vitesse des adversaires (×1, ×2 ou ×4). Ces préférences restent sur l’appareil. Le son est désactivé au départ. Les délais de réclamation et d’enchère restent identiques à toutes les vitesses. Le jeu respecte la préférence de réduction des animations de l’appareil.
+
+Dans **Bilan**, touchez la courbe pour consulter le patrimoine par manche, ou changez la période pour voir les dix derniers tours. Le classement se trie par patrimoine ou nombre de titres. Les parts mondiales indiquent la redevance par passage pour chaque production. Touchez une ressource pour comparer les joueurs. Le journal conserve jusqu’à 3 000 mouvements pour la partie, tous joueurs confondus. Sur une partie commencée avant cette version, le suivi débute à la première reprise.
+
 ## Adversaires virtuels
 
 Le niveau facile garde peu de liquidités et privilégie le prix des titres. Les niveaux normal et expert valorisent davantage les paliers de redevance. Le niveau expert tient aussi compte du risque de monopole adverse. Les IA peuvent proposer ou refuser une transaction, faire une contre-offre, enchérir, acheter un Joker et s’allier en cas de retard. Un humain garde la main sur son équipe en cas d’alliance avec une IA.

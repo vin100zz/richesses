@@ -58,6 +58,20 @@ const live=()=>game.players.filter(p=>!p.out)
 const ai=p=>game.solo&&p.id!==0&&p.ally!==1
 const bot=()=>ai(player())&&!game.over
 const tint=p=>colors[p.pawn??p.id]
+// Un point par manche, actualisé à chaque règlement. Les anciennes sauvegardes
+// commencent à la première valeur connue, sans recréer de transactions fictives.
+function snapshot(){
+  const series=game.series??=[]
+  const point={round:game.round,values:game.players.map(worth)}
+  game.opening??=series[0]??point
+  if(series.at(-1)?.round===game.round)series.pop()
+  series.push(point)
+}
+function record(p,title,amount,detail='',ids=[],r=null){
+  const events=game.events??=[]
+  events.push({round:game.round,id:p.id,title,amount,detail,ids,r:r??titles[ids[0]]?.r??null})
+  if(events.length>3000)events.splice(0,300)
+}
 function prepare(level,start,limit,manual){
   const pool=titles.slice()
   if(game.mode==='express'){
@@ -80,6 +94,11 @@ function prepare(level,start,limit,manual){
   const first=contenders[0].id
   for(const p of game.players){p.pos=start;p.distance=0}
   Object.assign(game,{level,first,active:first,limit,manual,draws,end:0})
+  if(game.mode==='express')for(const p of game.players){
+    const cards=portfolio(p).map(t=>t.id)
+    record(p,'Distribution initiale',-faceValue(cards),'6 titres',cards)
+  }
+  snapshot()
   note('Départ · '+label(start)+' · '+player().name)
 }
 const timedOut=()=>game.end&&Date.now()>=game.end
@@ -200,6 +219,10 @@ function closeAuction(decision){
   }
   if(a.leader>=0)game.players[a.leader].cash-=a.bid
   if(a.type!=='bank')player().cash+=a.bid
+  const buyer=game.players[a.leader]
+  const bank=a.type==='bank'
+  if(!bank)record(player(),'Vente',a.bid,buyer?.name||'Banque',a.ids)
+  if(buyer)record(buyer,'Achat aux enchères',-a.bid,bank?'Banque':player().name,a.ids)
   a.ids.forEach(id=>game.owners[id]=a.leader)
   note('Enchères · '+(game.players[a.leader]?.name||'Banque')+' · '+money(a.bid))
   if(a.queue?.length)openLots(a.queue,a.type)
@@ -224,14 +247,24 @@ function settle(ids=[],action=''){
   if(k==='customs')p.skip=true
   const transfers=payments()
   for(const id of ids)game.owners[id]=p.id
+  if(ids.length)record(p,ids.length===1?'Achat · '+titles[ids[0]].name:'Achat de '+ids.length+' titres',-cost,label(p.pos),ids)
+  if(action==='joker')record(p,'Achat d’un Joker',-cost)
+  if(action==='protect')record(p,'Joker utilisé',0)
+  if(k==='news')record(p,news[game.event][0],drawAmount(),'Actualité')
+  if(k==='prize')record(p,'Prime de la banque',(game.roll[0]+game.roll[1])*500000,'Prime')
+  if(game.roll[0]===game.roll[1])record(p,'Taxe sur le double',-game.roll[0]*1e6,'Double '+game.roll[0])
   p.cash+=delta-cost
   for(const [to,v] of transfers){
     to.cash+=v
+    const r=production(),where=names[r]+' · '+label(p.pos)
+    record(p,'Redevances à '+to.name,-v,where,[],r)
+    record(to,'Redevances de '+p.name,v,where,[],r)
     note(p.name+' → '+to.name+' · '+names[production()]+' · '+money(v))
   }
   let what=ids.length?ids.map(id=>titles[id].name).join(', '):action==='joker'?'Joker acheté':action==='protect'?'Joker utilisé':action==='sold'?'Vente conclue':k==='news'?news[game.event][0]:k==='customs'?'Prochain tour sauté':k==='prize'?'Prime':'Aucun achat'
   let returned=[]
   if(p.cash<0){
+    record(p,'Faillite',-p.cash,'Dette couverte par la banque')
     returned=grouped(portfolio(p))
     p.cash=0;p.out=true;p.jokers=0
     game.owners=game.owners.map(o=>o===p.id?-1:o)
@@ -247,6 +280,7 @@ function settle(ids=[],action=''){
   return true
 }
 function advance(){
+  snapshot()
   if(finished()){game.over=true;return}
   do{
     game.active=(game.active+1)%game.players.length
@@ -270,6 +304,8 @@ function joinPlayers(other){
   const a=allianceFee(p),b=allianceFee(q)
   if(a>p.cash||b>q.cash)return false
   if(b>a){p.pos=q.pos;p.laps=q.laps;p.distance=q.distance;p.pawn=q.pawn??q.id}
+  record(p,'Alliance avec '+q.name,q.cash-a-b,'Solde transféré, taxes déduites',portfolio(q).map(t=>t.id))
+  record(q,'Alliance avec '+p.name,-q.cash,'Transfert et taxe')
   p.cash+=q.cash-a-b
   p.jokers+=q.jokers
   p.ally=q.id+1
@@ -294,6 +330,8 @@ function executeOffer(o){
   }else{
     for(const id of o.send)game.owners[id]=buyer.id
     for(const id of o.take)game.owners[id]=seller.id
+    record(buyer,'Échange avec '+seller.name,-o.price,'Reçu · '+names[titles[o.send[0]].r]+' contre '+names[titles[o.take[0]].r],o.send)
+    record(seller,'Échange avec '+buyer.name,o.price,'Reçu · '+names[titles[o.take[0]].r]+' contre '+names[titles[o.send[0]].r],o.take)
     buyer.cash-=o.price
     seller.cash+=o.price
     note(seller.name+' ↔ '+buyer.name+' · '+names[titles[o.send[0]].r]+' / '+names[titles[o.take[0]].r]+' · '+short(o.price))

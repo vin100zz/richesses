@@ -30,6 +30,10 @@ function test(){
   assert.equal(balanceChange(),-5000000)
   assert.ok(settle())
   assert.equal(game.players[1].cash,95000000)
+  assert.equal(game.events.filter(e=>e.id===0).reduce((v,e)=>v+e.amount,100000000),game.players[0].cash)
+  assert.ok(game.events.some(e=>e.title==='Redevances de Joueur 2'&&e.amount===1000000))
+  snapshot()
+  assert.equal(game.series.at(-1).values[0],worth(game.players[0]))
   game=initial(3)
   game.players[0].laps=1
   game.owners.fill(0,0,4)
@@ -126,6 +130,7 @@ function test(){
     for(let n=2;n<=6;n++){
       game=initial(n,false,mode)
       prepare(n%3,40,10,false)
+      const start=game.opening.values
       for(let j=0;j<230&&!game.over;j++){
         rollTurn([1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)])
         if(auctionRequired()){
@@ -136,6 +141,10 @@ function test(){
         assert.ok(game.owners.every(o=>o===-1||!game.players[o].out))
       }
       if(mode==='conquest')assert.ok(game.over)
+      for(const p of game.players){
+        const cash=(game.events||[]).filter(e=>e.id===p.id).reduce((sum,e)=>sum+e.amount,start[p.id])
+        assert.equal(cash,p.cash)
+      }
     }
   }
   console.log('OK · 144 titres, 24 ressources, 28 zones, 44 cases, achats, royalties, enchères, Joker, faillite, 2–6 joueurs')

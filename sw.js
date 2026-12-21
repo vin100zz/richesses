@@ -4,7 +4,7 @@
 // fichier s'ajoute seulement à files (et au serveur local) pour être disponible hors ligne.
 const cacheName='latitude'
 const patience=4000
-const files=['./index.html','./jeu.js','./moteur.js','./titres.js','./dessin.js','./icons.png','./art.png','./plateau.js','./plateau.css','./atlas.png','./relief.png','./app.webmanifest','./favicon.svg','./favicon-32.png','./apple-touch-icon.png','./icon-192.png','./icon-512.png']
+const files=['./index.html','./jeu.js','./bilan.js','./bilan.css','./moteur.js','./titres.js','./dessin.js','./icons.png','./art.png','./plateau.js','./plateau.css','./atlas.png','./relief.png','./app.webmanifest','./favicon.svg','./favicon-32.png','./apple-touch-icon.png','./icon-192.png','./icon-512.png']
 const scope=self.registration.scope
 const urls=new Set(files.map(f=>new URL(f,scope).href))
 const index=new URL('./index.html',scope).href

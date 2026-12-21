@@ -12,6 +12,7 @@ function dice(values){
 const total=()=>game.roll[0]+game.roll[1]
 function animate(ms,draw){
   return new Promise(resolve=>{
+    if(bot())ms/=prefs.speed
     const start=performance.now()
     function frame(t){
       const f=skip||reduced.matches?1:Math.min(1,Math.max(0,(t-start)/ms))
@@ -74,6 +75,7 @@ function drawMap(){
     const group=live().filter(q=>q.pos===p.pos)
     position(p,stops[p.pos],(group.indexOf(p)-(group.length-1)/2)*29)
   }
+  markOwners()
   sizeMap(zoom,true)
 }
 function footerInfo(pos){
@@ -86,7 +88,7 @@ function board(){
   $('main').hidden=true
   $('#view').hidden=$('footer').hidden=false
   document.body.style.setProperty('--token',tint(player()))
-  $('#actor').textContent=bot()?player().name+' · Ordinateur':game.solo?'À vous de jouer':player().name+' · À vous'
+  $('#actor').textContent=game.over?'Fin de partie':bot()?player().name+' · Ordinateur':game.solo?'À vous de jouer':player().name+' · À vous'
   const k=kind()
   const action=!game.roll?'Lancer les dés':typeof k==='number'||regions[k]||k==='compass'?'Voir le marché':label(player().pos)
   $('footer').innerHTML=metric('compass','Position','<span id="location"></span>')+metric('wallet',bot()?'Solde · '+player().name:'Votre solde',short(player().cash))+metric('cards','Titres',portfolio(player()).length)+
@@ -97,6 +99,7 @@ function board(){
   $('#result').innerHTML=game.roll?game.roll.join(' + ')+' = '+total()+' · '+label(player().pos)+(typeof k==='number'?' · '+names[k]:''):
     game.last||['Actualité','Joker','Enchères','Choix'].map((l,i)=>'<span>'+icon(['news','star','hammer','compass'][i])+l+'</span>').join('')
   drawMap()
+  renderPanel()
   window.scrollTo(0,0)
 }
 async function travel(start){
@@ -121,12 +124,14 @@ async function launch(){
   if(game.over||dialog.open||timedOut())return
   if(game.roll){arrival();return}
   const start=player().pos
+  tone(245)
   moving=true
   skip=reduced.matches
   rollTurn([1,2].map(()=>1+Math.floor(Math.random()*6)))
   save()
   $('#roll').disabled=false
   $('#roll').textContent='Passer l’animation'
+  $('#result').classList.add('rolling')
   $('#result').textContent=''
   $('#world').style.overflow='hidden'
   try{

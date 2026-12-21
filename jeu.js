@@ -2,6 +2,7 @@ const dialog=$('dialog')
 const eliminated=()=>game.solo&&!game.over&&!game.spectating&&!live().some(p=>!ai(p))
 let screenMode='board',basket=[],lots=[],onlineReady=false
 function save(){
+  snapshot()
   try{localStorage.setItem(key,JSON.stringify(game))}
   catch{$('#notice').textContent='Sauvegarde impossible sur cet appareil.'}
 }
@@ -15,11 +16,12 @@ function popup(html,locked=false){
   dialog.scrollTop=0
 }
 function header(){
-  const pages=['board','resources','cards']
-  $('header').innerHTML=`<div class="brand">${icon('compass')}Latitude</div><nav>${pages.map((m,i)=>button(m,icon(['compass','box','cards'][i])+['Plateau','Ressources','Cartes'][i],'',m===screenMode?'active':'')).join('')}</nav>
+  const pages=['board','resources','cards','dashboard']
+  $('header').innerHTML=`<div class="brand">${icon('compass')}Latitude</div><nav>${pages.map((m,i)=>button(m,icon(['compass','box','cards','up'][i])+['Plateau','Ressources','Cartes','Bilan'][i],'',m===screenMode?'active':'')).join('')}</nav>
   <div class="round">${icon('round')}<span id="time">Tour ${game.round+(game.mode==='conquest'?' / '+(game.limit||10):'')}</span><button aria-label="Menu" data-do="menu">${icon('menu')}</button></div>`
 }
 function page(type,html){
+  $('main').className=type
   screenMode=type
   header()
   $('#view').hidden=$('footer').hidden=true
@@ -87,6 +89,7 @@ function begin(){
     used.add(p.pawn)
   }
   game=draft
+  resetFeedback()
   if(game.mode==='chrono')game.end=Date.now()+game.limit*60000
   zoom=1
   afterTurn(false)
@@ -263,6 +266,7 @@ function deal(id){
     const value=faceValue(send)/2
     if(!confirm(describe(send)+' · Vendre à la banque pour '+money(value)+' ?'))return
     send.forEach(i=>game.owners[i]=-1)
+    record(p,'Vente à la banque',value,'Banque',send)
     p.cash+=value
     note(p.name+' · Vente à la banque · '+short(value))
     return resumeTurn()
@@ -362,7 +366,7 @@ async function computer(){
 async function computerArrival(){
   const p=player(),ids=computerChoice()
   $('#result').textContent=p.name+' · '+label(p.pos)+' · '+(ids.length?ids.length+' titre(s) sélectionné(s)':'Aucun achat')
-  await new Promise(resolve=>setTimeout(resolve,reduced.matches?150:950))
+  await new Promise(resolve=>setTimeout(resolve,reduced.matches?150:950/prefs.speed))
   if(game.over||player()!==p||!game.roll)return
   if(auctionRequired()){
     if(p.jokers)return complete([],'protect')
@@ -379,6 +383,7 @@ function resolveAuction(decision){
   else afterTurn()
 }
 const commands={
+  ...bilanCommands,
   watch:()=>{game.spectating=true;afterTurn()},
   board,finish,resources:catalogue,cards:()=>collection(),menu,setup:()=>setup(!saved&&!game.log.length),start,begin,close:()=>dialog.close(),
   inspect,resource,detail,collection,trade,deal,alliance,join,events,event:i=>popup(newsCard(i,'')+button('events','Retour')+button('close','Fermer')),
@@ -406,6 +411,7 @@ document.addEventListener('click',e=>{
   const target=e.target.closest('[data-do]')
   if(!target||target.disabled)return
   const task=target.dataset.do
+  if(['sound','theme','speed'].includes(task)){commands[task]();return}
   if(moving){if(task==='roll')skip=true;return}
   if(eliminated()&&['setup','start','begin','watch','close'].includes(task)){
     if(task==='close')afterTurn()
@@ -451,6 +457,8 @@ function clock(){
 let saved
 try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 game=saved||initial()
+snapshot()
+initBilan()
 initMap()
 board()
 if(!saved)setup(true)
